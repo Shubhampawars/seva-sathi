@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seva Saathi — Voice-First Citizen Scheme Guidance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .mic-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 9999px;
+      background-color: #EA580C;
+      animation: pulse-ring 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+      z-index: 0;
+    }
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 24px; }
+    }
+    .wave-bar {
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+
+    /* Print styles for MOCK referral slip */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #referral-modal-content, #referral-modal-content * {
+        visibility: visible;
+      }
+      #referral-modal-content {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 2px solid #0F172A !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-orange-100 selection:text-orange-900">
+
+  <!-- Top Navigation & Privacy Controls -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <i class="fa-solid fa-hands-holding-circle text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="ui-brand-title" class="font-display font-bold text-lg sm:text-xl text-slate-900 leading-tight">Seva Saathi</h1>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <i class="fa-solid fa-shield-halved text-[10px]"></i> <span id="ui-offline-badge">Offline-Ready</span>
+            </span>
+          </div>
+          <p id="ui-brand-subtitle" class="text-xs sm:text-sm text-slate-500">Voice-first welfare scheme guidance</p>
+        </div>
+      </div>
+
+      <!-- Controls: Language Switcher + System & Rules Toggle + Delete Data -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Language Segmented Control -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Language Switcher">
+          <button type="button" onclick="setLanguage('en')" id="lang-en" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-xs">English</button>
+          <button type="button" onclick="setLanguage('hi')" id="lang-hi" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">हिन्दी</button>
+          <button type="button" onclick="setLanguage('mr')" id="lang-mr" class="lang-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">मराठी</button>
+        </div>
+
+        <!-- System & Rules Column Toggle (Hidden by default) -->
+        <button type="button" onclick="toggleTracePanel()" id="btn-toggle-trace" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+          <i class="fa-solid fa-sliders text-slate-500"></i>
+          <span id="ui-trace-btn">System &amp; Rules</span>
+        </button>
+
+        <!-- Delete My Data Button -->
+        <button type="button" onclick="deleteAllData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+          <i class="fa-solid fa-trash-can"></i>
+          <span id="ui-delete-btn">Delete My Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification / Data Cleared Toast Banner -->
+  <div id="status-banner" class="hidden bg-emerald-600 text-white px-4 py-2.5 text-sm font-medium transition-all">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="status-banner-text">All session data and audio cleared from this device.</span>
+      </div>
+      <button type="button" onclick="hideBanner()" class="text-white/80 hover:text-white p-1" aria-label="Dismiss notification">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Initial Privacy Consent Card -->
+  <div id="consent-banner" class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-user-shield text-sm"></i>
+        </div>
+        <div>
+          <p id="ui-consent-title" class="text-sm font-semibold text-white">Privacy-First Citizen Promise</p>
+          <p id="ui-consent-desc" class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+            No Aadhaar or government ID numbers are collected or stored. Audio is discarded immediately after use.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+        <button type="button" onclick="acceptConsent()" id="ui-consent-accept" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-sm font-semibold transition shadow-xs">
+          I Understand &amp; Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace: Clean Single Centered Citizen Column by Default + Optional Collapsible Right Column -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div id="workspace-grid" class="grid grid-cols-1 gap-6 items-start">
+
+      <!-- LEFT / CENTER: Clean Citizen-Facing Flow (Centered max-w-[760px] when System & Rules is closed) -->
+      <div id="citizen-column" class="w-full max-w-[760px] mx-auto space-y-6 transition-all duration-200">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1: ASK YOUR DOUBT (Voice, Samples & Guided Mode)  -->
+        <!-- ========================================================= -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <h2 id="ui-listen-heading" class="font-display font-bold text-lg sm:text-xl text-slate-900">Ask Your Doubt</h2>
+            </div>
+
+            <!-- Guided Questions Mode Toggle -->
+            <button type="button" onclick="toggleGuidedMode()" id="btn-guided-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
+              <i class="fa-solid fa-list-check text-orange-600"></i>
+              <span id="ui-guided-toggle-text">Guided Questions</span>
+            </button>
+          </div>
+
+          <!-- Voice Capture Box -->
+          <div id="voice-input-panel" class="bg-slate-50 rounded-2xl border border-slate-200 p-5 text-center">
+            <p id="ui-listen-sub" class="text-sm text-slate-600 mb-5">
+              Tap the microphone and speak naturally in English, हिन्दी, or मराठी.
+            </p>
+
+            <!-- Accessible Microphone Button -->
+            <div class="relative inline-flex items-center justify-center mb-4">
+              <button type="button" id="mic-button" onclick="toggleRecording()" aria-label="Start or stop voice recording" class="relative z-10 w-20 h-20 rounded-full bg-orange-600 hover:bg-orange-700 active:scale-95 text-white flex items-center justify-center shadow-md transition focus:outline-none focus:ring-4 focus:ring-orange-300">
+                <i id="mic-icon" class="fa-solid fa-microphone text-3xl"></i>
+              </button>
+            </div>
+
+            <!-- Animated Waveform when Active -->
+            <div id="waveform-box" class="hidden flex-col items-center justify-center my-2">
+              <div class="flex items-center justify-center gap-1.5 h-7">
+                <span class="wave-bar w-1.5 bg-orange-600 rounded-full"></span>
+                <span class="wave-bar w-1.5 bg-orange-500 rounded-full"></span>
+                <span class="wave-bar w-1.5 bg-orange-600 rounded-full"></span>
+                <span class="wave-bar w-1.5 bg-orange-500 rounded-full"></span>
+                <span class="wave-bar w-1.5 bg-orange-600 rounded-full"></span>
+              </div>
+              <p id="ui-listening-status" class="text-xs font-semibold text-orange-700 mt-1">Listening... Speak your question clearly</p>
+            </div>
+
+            <!-- Text Box for Typing a Doubt -->
+            <div class="mt-3 text-left">
+              <label for="spoken-transcript" id="ui-transcript-label" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                Your Question (or type directly)
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="spoken-transcript" type="text" placeholder="e.g., I am a 62-year-old widow in a village, need monthly pension..." class="flex-grow rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200" />
+                <button type="button" onclick="processSpokenText()" id="ui-understand-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition shrink-0">
+                  Continue
+                </button>
+              </div>
+              <p id="speech-api-note" class="text-[11px] text-slate-500 mt-1.5">
+                <i class="fa-solid fa-lock text-emerald-600 mr-1"></i>
+                <span id="ui-speech-fallback-note">Audio is processed for intent and immediately discarded.</span>
+              </p>
+            </div>
+
+            <!-- Sample Citizen Doubt Chips -->
+            <div class="mt-5 pt-4 border-t border-slate-200 text-left">
+              <p id="ui-sample-heading" class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                Try Sample Citizen Doubt:
+              </p>
+              <div id="sample-chips-container" class="flex flex-wrap gap-2">
+                <!-- Populated dynamically by language -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Guided Questions Fallback Mode (1 Question at a Time) -->
+          <div id="guided-mode-panel" class="hidden bg-slate-50 rounded-2xl border border-orange-200 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-orange-700">
+                <i class="fa-solid fa-route mr-1"></i> <span id="ui-guided-badge">Step-by-Step Questions · 1 Question at a Time</span>
+              </span>
+              <span id="guided-step-counter" class="text-xs font-mono font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">1 / 4</span>
+            </div>
+
+            <h3 id="guided-question-title" class="font-display font-bold text-base sm:text-lg text-slate-900 mb-3">
+              What is the citizen's age group?
+            </h3>
+
+            <div id="guided-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+              <button type="button" onclick="prevGuidedQuestion()" id="btn-guided-prev" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition disabled:opacity-40">
+                ← Previous
+              </button>
+              <button type="button" onclick="toggleGuidedMode()" class="text-xs font-semibold text-orange-700 hover:underline">
+                Switch back to Voice Input
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2: CONFIRM YOUR DETAILS (Clean Read-Back Prompt)  -->
+        <!-- ========================================================= -->
+        <section id="section-understand" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-7">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <h2 id="ui-understand-heading" class="font-display font-bold text-lg sm:text-xl text-slate-900">Confirm Your Details</h2>
+          </div>
+
+          <!-- Read-back prompt banner -->
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 mb-4 flex items-start gap-3">
+            <i class="fa-solid fa-ear-listen text-amber-700 mt-0.5"></i>
+            <div class="text-sm text-amber-950">
+              <p id="ui-readback-question" class="font-semibold">Here is what I understood — is this correct?</p>
+              <p id="readback-summary-sentence" class="text-xs sm:text-sm text-amber-900 mt-0.5">
+                Age 62, seeking Senior / Widow Pension, annual income below ₹1,00,000, Rural / Village.
+              </p>
+            </div>
+          </div>
+
+          <!-- Editable Fact Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <!-- Age -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <label for="fact-age" id="ui-label-age" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Age (Years)</label>
+              <input id="fact-age" type="number" min="1" max="110" onchange="syncFactsFromInputs()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-orange-500 focus:outline-none" />
+            </div>
+
+            <!-- Primary Need -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <label for="fact-need" id="ui-label-need" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Need / Category</label>
+              <select id="fact-need" onchange="syncFactsFromInputs()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-orange-500 focus:outline-none">
+                <option value="pension">Senior / Widow Pension</option>
+                <option value="farmer">Small Farmer Income Support</option>
+                <option value="student">Student Post-Matric Scholarship</option>
+                <option value="health">Family Health / Hospital Cover</option>
+                <option value="unknown">Other / Unlisted Request</option>
+              </select>
+            </div>
+
+            <!-- Annual Household Income -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <label for="fact-income" id="ui-label-income" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Annual Family Income</label>
+              <select id="fact-income" onchange="syncFactsFromInputs()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-orange-500 focus:outline-none">
+                <option value="below_1l">Below ₹1,00,000 / year</option>
+                <option value="1l_to_2_5l">₹1,00,000 – ₹2,50,000 / year</option>
+                <option value="above_2_5l">Above ₹2,50,000 / year</option>
+              </select>
+            </div>
+
+            <!-- Area -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <label for="fact-area" id="ui-label-area" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Village / City</label>
+              <select id="fact-area" onchange="syncFactsFromInputs()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-orange-500 focus:outline-none">
+                <option value="rural">Rural / Village (Gram Panchayat)</option>
+                <option value="urban">Urban / Municipal City</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Confirmation Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="runDeterministicRules()" id="ui-confirm-btn" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition">
+              <i class="fa-solid fa-check"></i>
+              <span>Yes, Check Schemes</span>
+            </button>
+            <button type="button" onclick="focusEditDetails()" id="ui-edit-btn" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Edit Details</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 3: SCHEME GUIDANCE & CHECKLIST                    -->
+        <!-- ========================================================= -->
+        <section id="section-results" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <h2 id="ui-check-heading" class="font-display font-bold text-lg sm:text-xl text-slate-900">Scheme Guidance &amp; Checklist</h2>
+            </div>
+
+            <!-- Offline TTS Button -->
+            <button type="button" onclick="speakGuidance()" id="btn-speak-answer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+              <i id="tts-icon" class="fa-solid fa-volume-high"></i>
+              <span id="ui-tts-btn">Listen to Answer</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Result Container (Matched Scheme OR Honest "I'm not sure") -->
+          <div id="rules-result-card"></div>
+
+          <!-- Interactive Required Documents Checklist -->
+          <div id="checklist-wrapper" class="pt-2">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 id="ui-checklist-title" class="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                Required Documents Checklist
+              </h3>
+              <span id="checklist-progress" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">0 / 4 Ready</span>
+            </div>
+            <div id="checklist-items" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Optional Check Document Readiness (On-Device) Expandable Card -->
+          <div class="border border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden">
+            <button type="button" onclick="toggleCameraCard()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-100 transition">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-camera text-slate-700"></i>
+                <span id="ui-camera-title" class="text-sm font-bold text-slate-900">Check Document Readiness (On-Device)</span>
+              </div>
+              <i id="camera-chevron" class="fa-solid fa-chevron-down text-slate-500 text-xs transition-transform"></i>
+            </button>
+
+            <div id="camera-card-body" class="hidden px-4 pb-4 pt-2 border-t border-slate-200 bg-white">
+              <p id="ui-camera-desc" class="text-xs text-slate-600 mb-3">
+                Verify if your document photo is clear before visiting the office. Runs locally in your browser—zero files are uploaded or stored.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer transition">
+                  <i class="fa-solid fa-image"></i>
+                  <span>Select Local Photo</span>
+                  <input type="file" accept="image/*" onchange="handleLocalDocumentCheck(event)" class="hidden" />
+                </label>
+
+                <button type="button" onclick="simulateSampleDocCheck('clear')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+                  Test Clear Sample
+                </button>
+
+                <button type="button" onclick="simulateSampleDocCheck('blurry')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                  Test Blurry Sample
+                </button>
+              </div>
+
+              <div id="doc-check-feedback" class="hidden rounded-xl p-3 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Generate Mock Referral Slip CTA -->
+          <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <p class="text-xs text-slate-500">
+              <i class="fa-solid fa-file-shield text-slate-400 mr-1"></i>
+              Creates a printable guidance slip stamped <strong>MOCK – NOT SUBMITTED</strong>.
+            </p>
+            <button type="button" onclick="openReferralSlip()" id="ui-slip-btn" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-xs transition shrink-0">
+              <i class="fa-solid fa-file-lines text-orange-400"></i>
+              <span>Generate Referral Slip</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: Separate Collapsible "System & Rules" Column (Hidden by Default) -->
+      <aside id="trace-column" class="hidden lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sticky top-20 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <h2 class="font-display font-bold text-base text-slate-900">System &amp; Rules Inspector</h2>
+          </div>
+          <button type="button" onclick="toggleTracePanel()" aria-label="Close System and Rules panel" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- 1. Live 4-Stage Pipeline Indicator -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Live 4-Stage Pipeline</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div id="pipe-stage-1" class="p-2.5 rounded-xl border border-orange-300 bg-orange-50 text-orange-950">
+              <p class="font-bold">1. Listen</p>
+              <p id="pipe-status-1" class="text-[11px] text-orange-700 mt-0.5">Ready for input</p>
+            </div>
+            <div id="pipe-stage-2" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
+              <p class="font-bold">2. Understand (AI)</p>
+              <p id="pipe-status-2" class="text-[11px] mt-0.5">Extracts JSON fields</p>
+            </div>
+            <div id="pipe-stage-3" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
+              <p class="font-bold">3. Check (Plain Rules)</p>
+              <p id="pipe-status-3" class="text-[11px] mt-0.5">Deterministic if/else</p>
+            </div>
+            <div id="pipe-stage-4" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
+              <p class="font-bold">4. Guide (Offline)</p>
+              <p id="pipe-status-4" class="text-[11px] mt-0.5">TTS &amp; Mock PDF</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Extracted Fields & Deterministic Rules Evaluation Log -->
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="flex items-center justify-between font-bold text-slate-900 mb-1">
+              <span>AI Field Extraction (JSON Only)</span>
+              <span id="trace-status-2" class="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-700">IDLE</span>
+            </div>
+            <pre id="trace-json-output" class="mt-1 p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto leading-relaxed">{
+  "age": null,
+  "need": null,
+  "income": null,
+  "area": null
+}</pre>
+          </div>
+
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="flex items-center justify-between font-bold text-slate-900 mb-1">
+              <span>Deterministic Rules Evaluation Log</span>
+              <span id="trace-status-3" class="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-700">IDLE</span>
+            </div>
+            <p id="trace-log-3" class="text-slate-700 font-mono text-[11px] leading-relaxed">
+              AI extracts fields only; plain if/else code decides eligibility against official rules.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. Official Knowledge Base JSON Preview -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Official Knowledge Base JSON</p>
+            <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Last Checked: Dec 2026</span>
+          </div>
+          <pre id="kb-json-preview" class="p-2.5 rounded-xl bg-slate-900 text-sky-300 font-mono text-[10px] max-h-48 overflow-y-auto leading-relaxed"></pre>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MOCK REFERRAL SLIP MODAL                                  -->
+  <!-- ========================================================= -->
+  <div id="referral-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div id="referral-modal-content" class="bg-white rounded-2xl border-2 border-slate-900 max-w-xl w-full p-6 shadow-2xl relative my-8">
+      <!-- Prominent Watermark Stamp -->
+      <div class="border-2 border-rose-600 bg-rose-50 text-rose-700 font-display font-bold text-center py-2 px-4 rounded-xl tracking-widest text-sm sm:text-base uppercase mb-5">
+        MOCK – NOT SUBMITTED · FOR CITIZEN GUIDANCE ONLY
+      </div>
+
+      <div class="flex items-start justify-between border-b border-slate-200 pb-4 mb-4">
+        <div>
+          <h3 class="font-display font-bold text-xl text-slate-900">Seva Saathi — Citizen Guidance Slip</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Generated Offline · No Personal ID Numbers Recorded</p>
+        </div>
+        <span id="slip-date" class="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded"></span>
+      </div>
+
+      <div id="slip-body" class="space-y-4 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-3 no-print">
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-print"></i> Print / Save as PDF
+        </button>
+        <button type="button" onclick="closeReferralSlip()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC & EMBEDDED KNOWLEDGE BASE               -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. Embedded Official-Style Welfare Scheme Knowledge Base (Last Checked: Dec 2026)
+    const SCHEMES_KB = [
+      {
+        id: "widow_senior_pension",
+        need: "pension",
+        rules: { minAge: 60, maxIncome: "below_1l", area: "any" },
+        name: {
+          en: "Indira Gandhi National Widow / Old Age Pension (Shravanbal Seva)",
+          hi: "इंदिरा गांधी राष्ट्रीय विधवा / वृद्धावस्था पेंशन (श्रवणबल सेवा)",
+          mr: "इंदिरा गांधी राष्ट्रीय विधवा / वृद्धापकाळ निवृत्तीवेतन (श्रावणबाळ सेवा)"
+        },
+        benefit: {
+          en: "Monthly pension assistance transferred directly to the beneficiary's bank account.",
+          hi: "लाभार्थी के बैंक खाते में सीधे मासिक पेंशन सहायता राशि।",
+          mr: "लाभार्थ्यांच्या बँक खात्यात थेट मासिक निवृत्तीवेतन सहाय्य."
+        },
+        ruleExplanation: {
+          en: "Matched because Age ≥ 60 years and Annual Family Income is below ₹1,00,000.",
+          hi: "पात्र क्योंकि आयु ≥ 60 वर्ष है और वार्षिक पारिवारिक आय ₹1,00,000 से कम है।",
+          mr: "पात्र कारण वय ≥ ६० वर्षे आहे आणि वार्षिक कौटुंबिक उत्पन्न ₹१,००,००० पेक्षा कमी आहे."
+        },
+        sourceUrl: "https://sjsa.maharashtra.gov.in / https://nsap.nic.in",
+        lastChecked: "Dec 2026",
+        helpCentre: "Nearest Maha e-Seva Kendra / Tehsil Sanjay Gandhi Niradhar Office",
+        helpline: "1800-120-8040 (State Citizen Helpline)",
+        documents: [
+          { en: "Age Proof Certificate (Birth / School Leaving / Medical Board)", hi: "आयु प्रमाण पत्र (जन्म / स्कूल प्रमाण पत्र)", mr: "वयाचा दाखला (जन्म / शाळा सोडल्याचा दाखला)" },
+          { en: "Tehsildar Annual Income Certificate (Below ₹1,00,000)", hi: "तहसीलदार वार्षिक आय प्रमाण पत्र (₹1,00,000 से कम)", mr: "तहसीलदारांचा वार्षिक उत्पन्नाचा दाखला (₹१,००,००० पेक्षा कमी)" },
+          { en: "Residence / Domicile Certificate", hi: "निवास प्रमाण पत्र", mr: "रहिवासी दाखला" },
+          { en: "Bank Passbook Front Page (for Direct Benefit Transfer)", hi: "बैंक पासबुक का पहला पृष्ठ", mr: "बँक पासबुकचे पहिले पान" }
+        ]
+      },
+      {
+        id: "farmer_support",
+        need: "farmer",
+        rules: { minAge: 18, maxIncome: "1l_to_2_5l", area: "any" },
+        name: {
+          en: "PM-KISAN Samman Nidhi & Namo Shetkari Mahasanman Nidhi",
+          hi: "पीएम-किसान सम्मान निधि एवं नमो शेतकरी महासम्मान निधि",
+          mr: "पीएम-किसान सन्मान निधी व नमो शेतकरी महासन्मान निधी"
+        },
+        benefit: {
+          en: "Combined annual income support installments for eligible landholding farmer families.",
+          hi: "पात्र किसान परिवारों को वार्षिक आय सहायता किस्तें।",
+          mr: "पात्र शेतकरी कुटुंबांना वार्षिक उत्पन्न सहाय्य हप्ते."
+        },
+        ruleExplanation: {
+          en: "Matched because Need is Small Farmer Support, Age ≥ 18, and Family Income is ≤ ₹2,50,000.",
+          hi: "पात्र क्योंकि मुख्य आवश्यकता किसान सहायता है और आयु ≥ 18 वर्ष है।",
+          mr: "पात्र कारण मुख्य गरज शेतकरी सहाय्य आहे आणि वय ≥ १८ वर्षे आहे."
+        },
+        sourceUrl: "https://pmkisan.gov.in / https://krishi.maharashtra.gov.in",
+        lastChecked: "Dec 2026",
+        helpCentre: "Gram Panchayat CSC / Taluka Agriculture Officer (Krishi Sahayak)",
+        helpline: "155261 / 1800-11-5526 (PM-KISAN Helpline)",
+        documents: [
+          { en: "Land Ownership Record (7/12 Extract & 8A Account)", hi: "भूमि स्वामित्व रिकॉर्ड (7/12 खतौनी और 8A)", mr: "जमिनीचा सातबारा उतारा (७/१२) व ८-अ" },
+          { en: "Active Bank Account Passbook", hi: "सक्रिय बैंक खाते की पासबुक", mr: "सक्रिय बँक खात्याचे पासबुक" },
+          { en: "Farmer Self-Declaration Form", hi: "किसान स्व-घोषणा पत्र", mr: "शेतकरी स्वयंघोषणापत्र" },
+          { en: "Ration Card Copy (Family Unit Verification)", hi: "राशन कार्ड की प्रति", mr: "रेशन कार्डची प्रत" }
+        ]
+      },
+      {
+        id: "student_scholarship",
+        need: "student",
+        rules: { minAge: 16, maxAge: 28, maxIncome: "1l_to_2_5l", area: "any" },
+        name: {
+          en: "Post-Matric Scholarship & Tuition Fee Reimbursement (MahaDBT)",
+          hi: "पोस्ट-मैट्रिक छात्रवृत्ति एवं शिक्षण शुल्क प्रतिपूर्ति योजना (MahaDBT)",
+          mr: "पोस्ट-मॅट्रिक शिष्यवृत्ती व शिक्षण शुल्क प्रतिपूर्ती योजना (MahaDBT)"
+        },
+        benefit: {
+          en: "Tuition fee reimbursement and monthly maintenance allowance for eligible college/diploma students.",
+          hi: "पात्र कॉलेज/डिप्लोमा छात्रों के लिए शिक्षण शुल्क प्रतिपूर्ति और मासिक भत्ता।",
+          mr: "पात्र महाविद्यालयीन/डिप्लोमा विद्यार्थ्यांसाठी शिक्षण शुल्क प्रतिपूर्ती व निर्वाह भत्ता."
+        },
+        ruleExplanation: {
+          en: "Matched because Need is Student Scholarship, Age is 16–28 years, and Family Income is ≤ ₹2,50,000.",
+          hi: "पात्र क्योंकि मुख्य आवश्यकता छात्रवृत्ति है, आयु 16–28 वर्ष है और आय ₹2,50,000 से कम है।",
+          mr: "पात्र कारण मुख्य गरज विद्यार्थी शिष्यवृत्ती आहे, वय १६–२८ वर्षे आहे आणि उत्पन्न ₹२,५०,००० पेक्षा कमी आहे."
+        },
+        sourceUrl: "https://mahadbt.maharashtra.gov.in / https://scholarships.gov.in",
+        lastChecked: "Dec 2026",
+        helpCentre: "College Scholarship Facilitation Desk / District Social Welfare Office",
+        helpline: "022-49150800 (MahaDBT Student Helpline)",
+        documents: [
+          { en: "Previous Year Marksheet & Bonafide Student Certificate", hi: "पिछले वर्ष की अंकसूची और बोनाफाइड प्रमाण पत्र", mr: "मागील वर्षाची गुणपत्रिका व बोनाफाईड प्रमाणपत्र" },
+          { en: "Tehsildar Family Income Certificate (≤ ₹2,50,000)", hi: "तहसीलदार पारिवारिक आय प्रमाण पत्र", mr: "तहसीलदारांचा कौटुंबिक उत्पन्नाचा दाखला" },
+          { en: "Domicile & Caste / Category Certificate (if applicable)", hi: "निवास एवं जाति प्रमाण पत्र", mr: "रहिवासी व जात प्रमाणपत्र" },
+          { en: "Student Bank Account Passbook", hi: "छात्र बैंक खाते की पासबुक", mr: "विद्यार्थ्याचे बँक पासबुक" }
+        ]
+      },
+      {
+        id: "health_cover",
+        need: "health",
+        rules: { minAge: 0, maxIncome: "1l_to_2_5l", area: "any" },
+        name: {
+          en: "Ayushman Bharat PM-JAY & Mahatma Jyotirao Phule Jan Arogya Yojana",
+          hi: "आयुष्मान भारत पीएम-जेएवाई एवं महात्मा ज्योतिराव फुले जन आरोग्य योजना",
+          mr: "आयुष्मान भारत पीएम-जेएवाय व महात्मा ज्योतिराव फुले जन आरोग्य योजना"
+        },
+        benefit: {
+          en: "Cashless hospitalization cover up to ₹5,00,000 per family per year at empanelled hospitals.",
+          hi: "सूचीबद्ध अस्पतालों में प्रति परिवार प्रति वर्ष ₹5,00,000 तक कैशलेस इलाज।",
+          mr: "नोंदणीकृत रुग्णालयांत प्रति कुटुंब प्रति वर्ष ₹५,००,००० पर्यंत कॅशलेस उपचार."
+        },
+        ruleExplanation: {
+          en: "Matched because Need is Family Health Cover and Annual Income is ≤ ₹2,50,000.",
+          hi: "पात्र क्योंकि मुख्य आवश्यकता स्वास्थ्य सुरक्षा है और वार्षिक आय ₹2,50,000 या उससे कम है।",
+          mr: "पात्र कारण मुख्य गरज आरोग्य विमा संरक्षण आहे आणि वार्षिक उत्पन्न ₹२,५०,००० किंवा त्यापेक्षा कमी आहे."
+        },
+        sourceUrl: "https://beneficiary.nha.gov.in / https://www.jeevandayee.gov.in",
+        lastChecked: "Dec 2026",
+        helpCentre: "Aarogyamitra Desk at Empanelled Hospital / Nearest CSC Centre",
+        helpline: "14555 / 155388 (Toll-Free Health Helpline)",
+        documents: [
+          { en: "Yellow or Orange Ration Card / Antyodaya Card", hi: "पीला या नारंगी राशन कार्ड", mr: "पिवळे किंवा केशरी रेशन कार्ड" },
+          { en: "Annual Income Certificate (if holding White Ration Card)", hi: "वार्षिक आय प्रमाण पत्र", mr: "वार्षिक उत्पन्नाचा दाखला" },
+          { en: "Photo Identity Proof (Voter ID / Driving License)", hi: "फोटो पहचान पत्र (मतदाता पहचान पत्र)", mr: "फोटो ओळखपत्र (मतदान ओळखपत्र)" },
+          { en: "Hospital Referral / Doctor Consultation Note", hi: "अस्पताल रेफरल / डॉक्टर का परामर्श पत्र", mr: "रुग्णालय संदर्भ / डॉक्टरांची चिठ्ठी" }
+        ]
+      }
+    ];
+
+    // 2. Multilingual UI Dictionary & Sample Doubts
+    const I18N = {
+      en: {
+        brandTitle: "Seva Saathi",
+        brandSubtitle: "Voice-first welfare scheme guidance",
+        offlineBadge: "Offline-Ready",
+        traceBtn: "System & Rules",
+        deleteBtn: "Delete My Data",
+        consentTitle: "Privacy-First Citizen Promise",
+        consentDesc: "No Aadhaar or government ID numbers are collected or stored. Audio is discarded immediately after use.",
+        consentAccept: "I Understand & Continue",
+        listenHeading: "Ask Your Doubt",
+        guidedToggleText: "Guided Questions",
+        listenSub: "Tap the microphone and speak naturally in English, हिन्दी, or मराठी.",
+        listeningStatus: "Listening... Speak your question clearly",
+        transcriptLabel: "Your Question (or type directly)",
+        understandBtn: "Continue",
+        speechFallbackNote: "Audio is processed for intent and immediately discarded.",
+        sampleHeading: "Try Sample Citizen Doubt:",
+        understandHeading: "Confirm Your Details",
+        readbackQuestion: "Here is what I understood — is this correct?",
+        confirmBtn: "Yes, Check Schemes",
+        editBtn: "Edit Details",
+        checkHeading: "Scheme Guidance & Checklist",
+        ttsBtn: "Listen to Answer",
+        checklistTitle: "Required Documents Checklist",
+        cameraTitle: "Check Document Readiness (On-Device)",
+        slipBtn: "Generate Referral Slip",
+        deletedToast: "All session data, voice inputs, and checklists cleared from this device.",
+        samples: [
+          {
+            label: "Elderly Widow Pension (Age 62)",
+            text: "I am a 62-year-old widow living in a village, my yearly income is below 1 lakh, I need monthly pension support.",
+            facts: { age: 62, need: "pension", income: "below_1l", area: "rural" }
+          },
+          {
+            label: "Small Farmer Income Support",
+            text: "I am a 42 year old small farmer in rural Maharashtra looking for yearly crop income support.",
+            facts: { age: 42, need: "farmer", income: "below_1l", area: "rural" }
+          },
+          {
+            label: "Student College Scholarship",
+            text: "I am a 20 year old college student in Pune, family income is around 1.5 lakh, looking for scholarship.",
+            facts: { age: 20, need: "student", income: "1l_to_2_5l", area: "urban" }
+          },
+          {
+            label: "Passport Renewal (Out-of-Scope Test)",
+            text: "How do I renew my international passport for overseas travel?",
+            facts: { age: 30, need: "unknown", income: "above_2_5l", area: "urban" }
+          }
+        ]
+      },
+      hi: {
+        brandTitle: "सेवा साथी",
+        brandSubtitle: "आवाज़-आधारित सरकारी योजना मार्गदर्शन",
+        offlineBadge: "ऑफ़लाइन तैयार",
+        traceBtn: "सिस्टम और नियम",
+        deleteBtn: "मेरा डेटा हटाएं",
+        consentTitle: "गोपनीयता-प्रथम नागरिक वचन",
+        consentDesc: "कोई आधार या सरकारी पहचान संख्या संग्रहीत नहीं की जाती। उपयोग के तुरंत बाद ऑडियो हटा दिया जाता है।",
+        consentAccept: "मैं समझता हूँ, आगे बढ़ें",
+        listenHeading: "अपना प्रश्न पूछें",
+        guidedToggleText: "निर्देशित प्रश्न",
+        listenSub: "माइक्रोफ़ोन दबाएं और हिन्दी, मराठी या अंग्रेज़ी में बोलें।",
+        listeningStatus: "सुन रहा हूँ... कृपया स्पष्ट बोलें",
+        transcriptLabel: "आपका प्रश्न (या सीधे यहाँ लिखें)",
+        understandBtn: "आगे बढ़ें",
+        speechFallbackNote: "ऑडियो केवल प्रश्न समझने के लिए उपयोग होता है और तुरंत हटा दिया जाता है।",
+        sampleHeading: "उदाहरण प्रश्न आज़माएं:",
+        understandHeading: "अपने विवरण की पुष्टि करें",
+        readbackQuestion: "मैंने यह समझा है — क्या यह सही है?",
+        confirmBtn: "हाँ, योजनाएं जांचें",
+        editBtn: "विवरण बदलें",
+        checkHeading: "योजना मार्गदर्शन और दस्तावेज़ सूची",
+        ttsBtn: "उत्तर सुनें",
+        checklistTitle: "आवश्यक दस्तावेज़ सूची",
+        cameraTitle: "दस्तावेज़ स्पष्टता जांचें (डिवाइस पर)",
+        slipBtn: "रेफरल पर्ची बनाएं",
+        deletedToast: "इस डिवाइस से सभी सत्र डेटा, आवाज़ और सूचियाँ हटा दी गई हैं।",
+        samples: [
+          {
+            label: "वृद्ध विधवा पेंशन (आयु 62)",
+            text: "मेरी उम्र 62 साल है, मैं गाँव में रहने वाली विधवा हूँ, सालाना आय 1 लाख से कम है, मासिक पेंशन चाहिए।",
+            facts: { age: 62, need: "pension", income: "below_1l", area: "rural" }
+          },
+          {
+            label: "लघु किसान आय सहायता",
+            text: "मैं 42 वर्ष का छोटा किसान हूँ, ग्रामीण क्षेत्र में खेती करता हूँ, किसान आय सहायता योजना चाहिए।",
+            facts: { age: 42, need: "farmer", income: "below_1l", area: "rural" }
+          },
+          {
+            label: "छात्र कॉलेज छात्रवृत्ति",
+            text: "मेरी उम्र 20 साल है, मैं कॉलेज छात्र हूँ, पारिवारिक आय 1.5 लाख है, छात्रवृत्ति योजना चाहिए।",
+            facts: { age: 20, need: "student", income: "1l_to_2_5l", area: "urban" }
+          },
+          {
+            label: "पासपोर्ट नवीनीकरण ('मुझे यकीन नहीं' परीक्षण)",
+            text: "विदेश यात्रा के लिए अपना पासपोर्ट नवीनीकरण कैसे करूं?",
+            facts: { age: 30, need: "unknown", income: "above_2_5l", area: "urban" }
+          }
+        ]
+      },
+      mr: {
+        brandTitle: "सेवा साथी",
+        brandSubtitle: "आवाजावर आधारित शासकीय योजना मार्गदर्शन",
+        offlineBadge: "ऑफलाइन सज्ज",
+        traceBtn: "सिस्टम व नियम",
+        deleteBtn: "माझा डेटा हटवा",
+        consentTitle: "गोपनीयता-प्रथम नागरिक हमी",
+        consentDesc: "कोणताही आधार किंवा सरकारी ओळख क्रमांक साठवला जात नाही. वापरानंतर आवाज लगेच नष्ट केला जातो.",
+        consentAccept: "मला मान्य आहे, पुढे चला",
+        listenHeading: "तुमची शंका विचारा",
+        guidedToggleText: "मार्गदर्शित प्रश्न",
+        listenSub: "मायक्रोफोन दाबा आणि मराठी, हिन्दी किंवा इंग्रजीमध्ये बोला.",
+        listeningStatus: "ऐकत आहे... कृपया स्पष्ट बोला",
+        transcriptLabel: "तुमचा प्रश्न (किंवा थेट येथे टाइप करा)",
+        understandBtn: "पुढे चला",
+        speechFallbackNote: "आवाज फक्त प्रश्न समजण्यासाठी वापरला जातो आणि लगेच हटवला जातो.",
+        sampleHeading: "नमुना नागरिक प्रश्न वापरून पहा:",
+        understandHeading: "तुमचा तपशील तपासा",
+        readbackQuestion: "मला समजलेली माहिती खालीलप्रमाणे आहे — हे बरोबर आहे का?",
+        confirmBtn: "होय, योजना तपासा",
+        editBtn: "माहिती बदला",
+        checkHeading: "योजना मार्गदर्शन आणि कागदपत्र यादी",
+        ttsBtn: "उत्तर ऐका",
+        checklistTitle: "आवश्यक कागदपत्रांची यादी",
+        cameraTitle: "कागदपत्र स्पष्टता तपासा (मोबाईलवर)",
+        slipBtn: "रेफरल पावती तयार करा",
+        deletedToast: "या डिव्हाइसवरील सर्व सत्र डेटा, आवाज आणि याद्या पूर्णपणे हटवल्या आहेत.",
+        samples: [
+          {
+            label: "ज्येष्ठ विधवा निवृत्तीवेतन (वय ६२)",
+            text: "माझे वय ६२ वर्षे आहे, मी गावात राहणारी विधवा आहे, वार्षिक उत्पन्न १ लाखापेक्षा कमी आहे, पेन्शन योजना हवी.",
+            facts: { age: 62, need: "pension", income: "below_1l", area: "rural" }
+          },
+          {
+            label: "अल्पभूधारक शेतकरी उत्पन्न सहाय्य",
+            text: "मी ४२ वर्षांचा लहान शेतकरी आहे, ग्रामीण भागात शेती करतो, शेतकरी उत्पन्न सहाय्य योजना हवी.",
+            facts: { age: 42, need: "farmer", income: "below_1l", area: "rural" }
+          },
+          {
+            label: "विद्यार्थी महाविद्यालयीन शिष्यवृत्ती",
+            text: "माझे वय २० वर्षे आहे, मी कॉलेज विद्यार्थी आहे, कुटुंबाचे उत्पन्न १.५ लाख आहे, शिष्यवृत्ती हवी.",
+            facts: { age: 20, need: "student", income: "1l_to_2_5l", area: "urban" }
+          },
+          {
+            label: "पासपोर्ट नूतनीकरण ('मला खात्री नाही' चाचणी)",
+            text: "परदेश प्रवासासाठी पासपोर्ट नूतनीकरण कसे करावे?",
+            facts: { age: 30, need: "unknown", income: "above_2_5l", area: "urban" }
+          }
+        ]
+      }
+    };
+
+    // 3. Guided Fallback Questions (1 short question at a time)
+    const GUIDED_QUESTIONS = [
+      {
+        key: "age",
+        title: "1. What is the citizen's age group?",
+        options: [
+          { label: "16 – 28 Years (Student / Youth)", value: 20 },
+          { label: "29 – 59 Years (Working Adult)", value: 42 },
+          { label: "60+ Years (Senior Citizen)", value: 62 }
+        ]
+      },
+      {
+        key: "need",
+        title: "2. What kind of support is needed?",
+        options: [
+          { label: "Senior / Widow Pension", value: "pension" },
+          { label: "Small Farmer Income Support", value: "farmer" },
+          { label: "Student College Scholarship", value: "student" },
+          { label: "Family Health / Hospital Cover", value: "health" }
+        ]
+      },
+      {
+        key: "income",
+        title: "3. What is the annual family income?",
+        options: [
+          { label: "Below ₹1,00,000 / year", value: "below_1l" },
+          { label: "₹1,00,000 – ₹2,50,000 / year", value: "1l_to_2_5l" },
+          { label: "Above ₹2,50,000 / year", value: "above_2_5l" }
+        ]
+      },
+      {
+        key: "area",
+        title: "4. Where does the family reside?",
+        options: [
+          { label: "Rural / Village (Gram Panchayat)", value: "rural" },
+          { label: "Urban / Municipal City", value: "urban" }
+        ]
+      }
+    ];
+
+    // 4. Application State (System & Rules right column is hidden by default)
+    let currentLang = 'en';
+    let isRecording = false;
+    let recognition = null;
+    let guidedMode = false;
+    let guidedStepIndex = 0;
+    let traceVisible = false;
+    let checkedDocs = new Set();
+
+    let extractedFacts = {
+      age: null,
+      need: null,
+      income: null,
+      area: null
+    };
+
+    let currentMatchedScheme = null;
+    let currentEvaluationStatus = null; // 'matched' | 'ineligible' | 'unverified'
+
+    // Initialize UI on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSampleChips();
+      initSpeechRecognition();
+      renderKBPreview();
+    });
+
+    function renderKBPreview() {
+      const compactKB = SCHEMES_KB.map(s => ({
+        id: s.id,
+        need: s.need,
+        rules: s.rules,
+        sourceUrl: s.sourceUrl,
+        lastChecked: s.lastChecked
+      }));
+      const el = document.getElementById('kb-json-preview');
+      if (el) el.textContent = JSON.stringify(compactKB, null, 2);
+    }
+
+    // Consent Banner Handling
+    function acceptConsent() {
+      document.getElementById('consent-banner').classList.add('hidden');
+      showBanner("Consent recorded for this session. Microphone & local checks are ready.");
+    }
+
+    function showBanner(msg) {
+      const banner = document.getElementById('status-banner');
+      document.getElementById('status-banner-text').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
+
+    // Language Switcher
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+
+      // Update active button styling
+      ['en', 'hi', 'mr'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (code === lang) {
+          btn.className = "lang-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-xs";
+        } else {
+          btn.className = "lang-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        }
+      });
+
+      // Translate labels
+      document.getElementById('ui-brand-title').textContent = t.brandTitle;
+      document.getElementById('ui-brand-subtitle').textContent = t.brandSubtitle;
+      document.getElementById('ui-offline-badge').textContent = t.offlineBadge;
+      document.getElementById('ui-trace-btn').textContent = t.traceBtn;
+      document.getElementById('ui-delete-btn').textContent = t.deleteBtn;
+      document.getElementById('ui-consent-title').textContent = t.consentTitle;
+      document.getElementById('ui-consent-desc').textContent = t.consentDesc;
+      document.getElementById('ui-consent-accept').textContent = t.consentAccept;
+      document.getElementById('ui-listen-heading').textContent = t.listenHeading;
+      document.getElementById('ui-guided-toggle-text').textContent = t.guidedToggleText;
+      document.getElementById('ui-listen-sub').textContent = t.listenSub;
+      document.getElementById('ui-listening-status').textContent = t.listeningStatus;
+      document.getElementById('ui-transcript-label').textContent = t.transcriptLabel;
+      document.getElementById('ui-understand-btn').textContent = t.understandBtn;
+      document.getElementById('ui-speech-fallback-note').textContent = t.speechFallbackNote;
+      document.getElementById('ui-sample-heading').textContent = t.sampleHeading;
+      document.getElementById('ui-understand-heading').textContent = t.understandHeading;
+      document.getElementById('ui-readback-question').textContent = t.readbackQuestion;
+      document.getElementById('ui-confirm-btn').querySelector('span').textContent = t.confirmBtn;
+      document.getElementById('ui-edit-btn').querySelector('span').textContent = t.editBtn;
+      document.getElementById('ui-check-heading').textContent = t.checkHeading;
+      document.getElementById('ui-tts-btn').textContent = t.ttsBtn;
+      document.getElementById('ui-checklist-title').textContent = t.checklistTitle;
+      document.getElementById('ui-camera-title').textContent = t.cameraTitle;
+      document.getElementById('ui-slip-btn').querySelector('span').textContent = t.slipBtn;
+
+      if (recognition) {
+        recognition.lang = lang === 'hi' ? 'hi-IN' : lang === 'mr' ? 'mr-IN' : 'en-IN';
+      }
+
+      renderSampleChips();
+      if (extractedFacts.need) {
+        updateReadbackSummary();
+      }
+      if (!document.getElementById('section-results').classList.contains('hidden')) {
+        runDeterministicRules();
+      }
+    }
+
+    // Render Sample Citizen Doubt Chips
+    function renderSampleChips() {
+      const container = document.getElementById('sample-chips-container');
+      container.innerHTML = '';
+      I18N[currentLang].samples.forEach((sample, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = "text-left px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-900 transition shadow-2xs";
+        btn.innerHTML = `<i class="fa-solid fa-comment-dots text-orange-600 mr-1.5"></i>${sample.label}`;
+        btn.onclick = () => selectSampleDoubt(sample);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectSampleDoubt(sample) {
+      if (guidedMode) toggleGuidedMode();
+      document.getElementById('spoken-transcript').value = sample.text;
+      extractedFacts = { ...sample.facts };
+
+      updateTraceStep(1, `Captured voice/sample query (${currentLang.toUpperCase()}): "${sample.text}"`, 'DONE');
+      populateUnderstandStep();
+    }
+
+    // Web Speech API Integration with Graceful Fallback
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        document.getElementById('ui-speech-fallback-note').textContent =
+          "Browser voice capture unavailable here—use sample chips, text box, or Guided Questions Mode.";
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-IN';
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById('spoken-transcript').value = transcript;
+      };
+
+      recognition.onerror = () => {
+        stopRecordingUI();
+        showBanner("Voice capture paused. You can type your doubt or use Guided Questions Mode.");
+      };
+
+      recognition.onend = () => {
+        stopRecordingUI();
+        const text = document.getElementById('spoken-transcript').value.trim();
+        if (text) {
+          processSpokenText();
+        }
+      };
+    }
+
+    function toggleRecording() {
+      if (!document.getElementById('consent-banner').classList.contains('hidden')) {
+        acceptConsent();
+      }
+      if (isRecording) {
+        if (recognition) recognition.stop();
+        stopRecordingUI();
+      } else {
+        startRecordingUI();
+        if (recognition) {
+          try {
+            recognition.start();
+          } catch (e) {
+            stopRecordingUI();
+          }
+        } else {
+          // Graceful simulation if SpeechRecognition is unsupported in headless iframe
+          setTimeout(() => {
+            stopRecordingUI();
+            const fallbackSample = I18N[currentLang].samples[0];
+            selectSampleDoubt(fallbackSample);
+          }, 1400);
+        }
+      }
+    }
+
+    function startRecordingUI() {
+      isRecording = true;
+      const micBtn = document.getElementById('mic-button');
+      micBtn.classList.add('mic-pulse', 'bg-rose-600');
+      micBtn.classList.remove('bg-orange-600');
+      document.getElementById('mic-icon').className = "fa-solid fa-stop text-2xl";
+      document.getElementById('waveform-box').classList.remove('hidden');
+      document.getElementById('waveform-box').classList.add('flex');
+    }
+
+    function stopRecordingUI() {
+      isRecording = false;
+      const micBtn = document.getElementById('mic-button');
+      micBtn.classList.remove('mic-pulse', 'bg-rose-600');
+      micBtn.classList.add('bg-orange-600');
+      document.getElementById('mic-icon').className = "fa-solid fa-microphone text-3xl";
+      document.getElementById('waveform-box').classList.add('hidden');
+      document.getElementById('waveform-box').classList.remove('flex');
+    }
+
+    // Parse Natural Language Text into Structured Fields (Step 2)
+    function processSpokenText() {
+      const raw = document.getElementById('spoken-transcript').value.trim();
+      if (!raw) {
+        showBanner("Please speak, type a question, or pick a sample citizen doubt first.");
+        return;
+      }
+
+      const lower = raw.toLowerCase();
+
+      // Age extraction
+      const ageMatch = lower.match(/\b(1[6-9]|[2-9][0-9]|10[0-9])\b/);
+      let age = ageMatch ? parseInt(ageMatch[1], 10) : 45;
+      if (lower.includes('senior') || lower.includes('widow') || lower.includes('वृद्ध') || lower.includes('विधवा') || lower.includes('ज्येष्ठ')) {
+        if (!ageMatch) age = 62;
+      } else if (lower.includes('student') || lower.includes('college') || lower.includes('छात्र') || lower.includes('विद्यार्थी')) {
+        if (!ageMatch) age = 20;
+      }
+
+      // Need extraction
+      let need = "unknown";
+      if (lower.includes('pension') || lower.includes('widow') || lower.includes('पेंशन') || lower.includes('पेन्शन') || lower.includes('विधवा')) {
+        need = "pension";
+      } else if (lower.includes('farm') || lower.includes('crop') || lower.includes('kisan') || lower.includes('किसान') || lower.includes('शेतकरी')) {
+        need = "farmer";
+      } else if (lower.includes('student') || lower.includes('scholarship') || lower.includes('college') || lower.includes('छात्रवृत्ति') || lower.includes('शिष्यवृत्ती')) {
+        need = "student";
+      } else if (lower.includes('health') || lower.includes('hospital') || lower.includes('treatment') || lower.includes('स्वास्थ्य') || lower.includes('आरोग्य')) {
+        need = "health";
+      }
+
+      // Income extraction
+      let income = "below_1l";
+      if (lower.includes('above 2.5') || lower.includes('5 lakh') || lower.includes('passport') || lower.includes('पासपोर्ट')) {
+        income = "above_2_5l";
+      } else if (lower.includes('1.5') || lower.includes('1.8') || lower.includes('2 lakh') || lower.includes('१.५')) {
+        income = "1l_to_2_5l";
+      }
+
+      // Area extraction
+      let area = "rural";
+      if (lower.includes('urban') || lower.includes('city') || lower.includes('pune') || lower.includes('शहर')) {
+        area = "urban";
+      }
+
+      extractedFacts = { age, need, income, area };
+      updatePipelineStage(1, "Query captured");
+      populateUnderstandStep();
+    }
+
+    // Guided Questions Mode (1 Question at a Time)
+    function toggleGuidedMode() {
+      guidedMode = !guidedMode;
+      const voicePanel = document.getElementById('voice-input-panel');
+      const guidedPanel = document.getElementById('guided-mode-panel');
+      const toggleBtn = document.getElementById('btn-guided-toggle');
+
+      if (guidedMode) {
+        guidedStepIndex = 0;
+        voicePanel.classList.add('hidden');
+        guidedPanel.classList.remove('hidden');
+        toggleBtn.classList.add('border-orange-500', 'bg-orange-50', 'text-orange-800');
+        renderGuidedQuestion();
+        updateTraceStep(1, "Switched to Guided Questions Mode (No-AI fallback).", 'GUIDED');
+      } else {
+        voicePanel.classList.remove('hidden');
+        guidedPanel.classList.add('hidden');
+        toggleBtn.classList.remove('border-orange-500', 'bg-orange-50', 'text-orange-800');
+      }
+    }
+
+    function renderGuidedQuestion() {
+      const q = GUIDED_QUESTIONS[guidedStepIndex];
+      document.getElementById('guided-step-counter').textContent = `${guidedStepIndex + 1} / ${GUIDED_QUESTIONS.length}`;
+      document.getElementById('guided-question-title').textContent = q.title;
+      document.getElementById('btn-guided-prev').disabled = guidedStepIndex === 0;
+
+      const container = document.getElementById('guided-options-container');
+      container.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = "text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-orange-500 hover:bg-orange-50 text-sm font-semibold text-slate-800 transition shadow-2xs";
+        btn.textContent = opt.label;
+        btn.onclick = () => {
+          extractedFacts[q.key] = opt.value;
+          if (guidedStepIndex < GUIDED_QUESTIONS.length - 1) {
+            guidedStepIndex++;
+            renderGuidedQuestion();
+          } else {
+            updateTraceStep(1, "Completed 4-step Guided Questions without AI.", 'DONE');
+            populateUnderstandStep();
+          }
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function prevGuidedQuestion() {
+      if (guidedStepIndex > 0) {
+        guidedStepIndex--;
+        renderGuidedQuestion();
+      }
+    }
+
+    // Populate Step 2 (Understand & Confirm)
+    function populateUnderstandStep() {
+      setProgressStep(2);
+      const sec = document.getElementById('section-understand');
+      sec.classList.remove('hidden');
+      document.getElementById('section-results').classList.add('hidden');
+
+      document.getElementById('fact-age').value = extractedFacts.age || 45;
+      document.getElementById('fact-need').value = extractedFacts.need || 'unknown';
+      document.getElementById('fact-income').value = extractedFacts.income || 'below_1l';
+      document.getElementById('fact-area').value = extractedFacts.area || 'rural';
+
+      updateReadbackSummary();
+      updateTraceJSON();
+      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function syncFactsFromInputs() {
+      extractedFacts.age = parseInt(document.getElementById('fact-age').value, 10) || 18;
+      extractedFacts.need = document.getElementById('fact-need').value;
+      extractedFacts.income = document.getElementById('fact-income').value;
+      extractedFacts.area = document.getElementById('fact-area').value;
+
+      updateReadbackSummary();
+      updateTraceJSON();
+    }
+
+    function focusEditDetails() {
+      document.getElementById('fact-age').focus();
+    }
+
+    function updateReadbackSummary() {
+      const needMap = {
+        pension: "Senior / Widow Pension",
+        farmer: "Small Farmer Income Support",
+        student: "Student College Scholarship",
+        health: "Family Health Cover",
+        unknown: "Unlisted / Other Request"
+      };
+      const incomeMap = {
+        below_1l: "Below ₹1,00,000/yr",
+        "1l_to_2_5l": "₹1,00,000 – ₹2,50,000/yr",
+        above_2_5l: "Above ₹2,50,000/yr"
+      };
+      const areaMap = {
+        rural: "Rural / Village",
+        urban: "Urban / City"
+      };
+
+      const summary = `Age ${extractedFacts.age}, seeking ${needMap[extractedFacts.need]}, income ${incomeMap[extractedFacts.income]}, ${areaMap[extractedFacts.area]}.`;
+      document.getElementById('readback-summary-sentence').textContent = summary;
+    }
+
+    // STEP 3: Deterministic Rules Engine (Plain JS If/Else — Zero AI Decisions)
+    function runDeterministicRules() {
+      syncFactsFromInputs();
+      setProgressStep(4);
+
+      const { age, need, income } = extractedFacts;
+      let matched = null;
+      let status = 'unverified';
+      let reasonLog = '';
+
+      // Plain deterministic if/else evaluation
+      if (need === 'pension') {
+        if (age >= 60 && income === 'below_1l') {
+          matched = SCHEMES_KB.find(s => s.id === 'widow_senior_pension');
+          status = 'matched';
+          reasonLog = `PASS: need=='pension' && age(${age})>=60 && income=='below_1l'.`;
+        } else {
+          status = 'ineligible';
+          reasonLog = `FAIL: Pension requires age >= 60 (got ${age}) and income < ₹1L (got ${income}).`;
+        }
+      } else if (need === 'farmer') {
+        if (age >= 18 && income !== 'above_2_5l') {
+          matched = SCHEMES_KB.find(s => s.id === 'farmer_support');
+          status = 'matched';
+          reasonLog = `PASS: need=='farmer' && age(${age})>=18 && income <= ₹2.5L.`;
+        } else {
+          status = 'ineligible';
+          reasonLog = `FAIL: Farmer support requires age >= 18 and income ≤ ₹2,50,000/yr.`;
+        }
+      } else if (need === 'student') {
+        if (age >= 16 && age <= 28 && income !== 'above_2_5l') {
+          matched = SCHEMES_KB.find(s => s.id === 'student_scholarship');
+          status = 'matched';
+          reasonLog = `PASS: need=='student' && 16 <= age(${age}) <= 28 && income <= ₹2.5L.`;
+        } else {
+          status = 'ineligible';
+          reasonLog = `FAIL: Post-Matric Scholarship requires age 16–28 (got ${age}) and income ≤ ₹2.5L.`;
+        }
+      } else if (need === 'health') {
+        if (income === 'below_1l' || income === '1l_to_2_5l') {
+          matched = SCHEMES_KB.find(s => s.id === 'health_cover');
+          status = 'matched';
+          reasonLog = `PASS: need=='health' && income(${income}) <= ₹2.5L.`;
+        } else {
+          status = 'ineligible';
+          reasonLog = `FAIL: Public health cover income threshold is ≤ ₹2,50,000/yr.`;
+        }
+      } else {
+        status = 'unverified';
+        reasonLog = `NO_RULE: need=='${need}' has no verified official scheme in local JSON KB. Returning honest fallback.`;
+      }
+
+      currentMatchedScheme = matched;
+      currentEvaluationStatus = status;
+
+      updateTraceStep(3, reasonLog, status === 'matched' ? 'VERIFIED' : 'FALLBACK');
+      updatePipelineStage(3, status === 'matched' ? 'Rule matched' : 'Fallback triggered');
+      updatePipelineStage(4, matched ? 'Checklist & PDF ready' : 'Helpline referral ready');
+
+      renderResultsAndGuide();
+    }
+
+    function renderResultsAndGuide() {
+      const resultsSec = document.getElementById('section-results');
+      const resultCard = document.getElementById('rules-result-card');
+      const checklistWrapper = document.getElementById('checklist-wrapper');
+      resultsSec.classList.remove('hidden');
+
+      if (currentEvaluationStatus === 'matched' && currentMatchedScheme) {
+        const s = currentMatchedScheme;
+        resultCard.innerHTML = `
+          <div class="rounded-2xl border-2 border-emerald-500 bg-emerald-50/60 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white">
+                <i class="fa-solid fa-circle-check"></i> ELIGIBLE SCHEME MATCHED
+              </span>
+              <span class="text-xs font-mono font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                Last Checked: ${s.lastChecked}
+              </span>
+            </div>
+
+            <h3 class="font-display font-bold text-lg sm:text-xl text-slate-900 mt-2 mb-2">
+              ${s.name[currentLang]}
+            </h3>
+
+            <p class="text-sm text-slate-700 leading-relaxed mb-3">
+              ${s.benefit[currentLang]}
+            </p>
+
+            <div class="bg-white rounded-xl border border-emerald-200 p-3 text-xs text-slate-700 space-y-1.5">
+              <p><strong class="text-emerald-800">Rule Trace:</strong> ${s.ruleExplanation[currentLang]}</p>
+              <p><strong class="text-slate-900">Nearest Help Centre:</strong> ${s.helpCentre}</p>
+              <p><strong class="text-slate-900">Official Source:</strong> <span class="font-mono text-sky-700">${s.sourceUrl}</span></p>
+            </div>
+          </div>
+        `;
+
+        checklistWrapper.classList.remove('hidden');
+        renderChecklist(s.documents);
+      } else {
+        // Honest "I'm not sure" or Threshold Not Met Fallback
+        const headline = currentEvaluationStatus === 'ineligible'
+          ? "Criteria Not Met Under Official Thresholds"
+          : "I'm not sure — No verified scheme in my knowledge base matches this exact request.";
+
+        const subtext = currentEvaluationStatus === 'ineligible'
+          ? "Based on official eligibility rules, the entered age, income, or area does not qualify for the selected scheme. Please verify details or consult a local facilitation officer."
+          : "Seva Saathi never guesses when an official rule is missing. Please speak with an officer at your nearest Citizen Service Centre for verified guidance.";
+
+        resultCard.innerHTML = `
+          <div class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-600 text-white">
+                <i class="fa-solid fa-circle-question"></i> HONEST FALLBACK · NO GUESSWORK
+              </span>
+            </div>
+
+            <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">
+              ${headline}
+            </h3>
+
+            <p class="text-sm text-slate-700 leading-relaxed mb-4">
+              ${subtext}
+            </p>
+
+            <div class="bg-white rounded-xl border border-amber-200 p-3.5 text-xs text-slate-800 space-y-1.5">
+              <p><i class="fa-solid fa-building-columns text-orange-600 mr-1.5"></i><strong>Nearest Facilitation Centre:</strong> Maha e-Seva Kendra / Gram Panchayat CSC</p>
+              <p><i class="fa-solid fa-phone-volume text-emerald-600 mr-1.5"></i><strong>Official Citizen Helpline:</strong> 1800-120-8040 (Toll-Free)</p>
+              <p><i class="fa-solid fa-link text-sky-600 mr-1.5"></i><strong>Official Portal:</strong> <span class="font-mono text-sky-700">https://aaplesarkar.mahaonline.gov.in</span></p>
+            </div>
+          </div>
+        `;
+
+        checklistWrapper.classList.add('hidden');
+      }
+
+      resultsSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Render Interactive Required Documents Checklist
+    function renderChecklist(docs) {
+      checkedDocs.clear();
+      const container = document.getElementById('checklist-items');
+      container.innerHTML = '';
+
+      docs.forEach((doc, index) => {
+        const id = `doc-check-${index}`;
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.className = "flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition select-none";
+        label.innerHTML = `
+          <input id="${id}" type="checkbox" onchange="toggleDocCheck(${index}, ${docs.length})" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+          <span class="text-sm text-slate-800 font-medium">${doc[currentLang]}</span>
+        `;
+        container.appendChild(label);
+      });
+
+      updateChecklistProgress(docs.length);
+    }
+
+    function toggleDocCheck(index, total) {
+      if (checkedDocs.has(index)) {
+        checkedDocs.delete(index);
+      } else {
+        checkedDocs.add(index);
+      }
+      updateChecklistProgress(total);
+    }
+
+    function updateChecklistProgress(total) {
+      document.getElementById('checklist-progress').textContent = `${checkedDocs.size} / ${total} Ready`;
+    }
+
+    // STEP 4: Offline Text-to-Speech (SpeechSynthesis API)
+    function speakGuidance() {
+      if (!('speechSynthesis' in window)) {
+        showBanner("Offline speech playback is not supported in this browser preview.");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      let textToSpeak = "";
+      if (currentEvaluationStatus === 'matched' && currentMatchedScheme) {
+        const s = currentMatchedScheme;
+        textToSpeak = `${s.name[currentLang]}. ${s.benefit[currentLang]} ${s.ruleExplanation[currentLang]}`;
+      } else {
+        textToSpeak = "I am not sure. No verified scheme in my knowledge base matches this exact request. Please visit your nearest Maha e-Seva Kendra or call 1800-120-8040.";
+      }
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = currentLang === 'hi' ? 'hi-IN' : currentLang === 'mr' ? 'mr-IN' : 'en-IN';
+      utterance.rate = 0.95;
+
+      const btn = document.getElementById('btn-speak-answer');
+      utterance.onstart = () => {
+        btn.classList.add('bg-emerald-600');
+        btn.classList.remove('bg-orange-600');
+      };
+      utterance.onend = () => {
+        btn.classList.remove('bg-emerald-600');
+        btn.classList.add('bg-orange-600');
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Optional On-Device Document Readiness Check
+    function toggleCameraCard() {
+      const body = document.getElementById('camera-card-body');
+      const chevron = document.getElementById('camera-chevron');
+      body.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    function handleLocalDocumentCheck(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const feedback = document.getElementById('doc-check-feedback');
+      feedback.classList.remove('hidden');
+
+      // Local check based on file size/readability heuristics without uploading anywhere
+      if (file.size < 15000) {
+        feedback.className = "rounded-xl p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900";
+        feedback.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation mr-1"></i> Low Resolution Detected (${file.name}):</strong> Image appears too small or compressed. Please retake in bright daylight so office staff can read the seal clearly. <em>(Checked locally on device — zero upload)</em>`;
+      } else {
+        feedback.className = "rounded-xl p-3 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900";
+        feedback.innerHTML = `<strong><i class="fa-solid fa-circle-check mr-1"></i> Document Photo Ready (${file.name}):</strong> Framing and resolution look clear for office verification. <em>(Checked locally on device — zero upload)</em>`;
+      }
+      // Clear file input value so nothing persists
+      event.target.value = '';
+    }
+
+    function simulateSampleDocCheck(mode) {
+      const feedback = document.getElementById('doc-check-feedback');
+      feedback.classList.remove('hidden');
+      if (mode === 'clear') {
+        feedback.className = "rounded-xl p-3 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900";
+        feedback.innerHTML = `<strong><i class="fa-solid fa-circle-check mr-1"></i> Readiness Passed:</strong> Full page borders visible, official stamp legible, high contrast. <em>(Checked locally on device — zero upload)</em>`;
+      } else {
+        feedback.className = "rounded-xl p-3 text-xs bg-amber-50 border border-amber-200 text-amber-900";
+        feedback.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation mr-1"></i> Retake Suggested:</strong> Top-right issuing authority seal is cropped or blurry. Please hold camera steady in good light. <em>(Checked locally on device — zero upload)</em>`;
+      }
+    }
+
+    // Generate Referral Slip Modal ("MOCK – NOT SUBMITTED")
+    function openReferralSlip() {
+      const modal = document.getElementById('referral-modal');
+      const slipBody = document.getElementById('slip-body');
+      const dateEl = document.getElementById('slip-date');
+
+      const now = new Date();
+      dateEl.textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      if (currentEvaluationStatus === 'matched' && currentMatchedScheme) {
+        const s = currentMatchedScheme;
+        const docsHtml = s.documents.map((d, idx) => {
+          const isReady = checkedDocs.has(idx);
+          return `
+            <li class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0 text-xs">
+              <span>${d.en}</span>
+              <span class="font-bold ${isReady ? 'text-emerald-700' : 'text-amber-700'}">
+                ${isReady ? '✓ Ready' : '○ Pending'}
+              </span>
+            </li>
+          `;
+        }).join('');
+
+        slipBody.innerHTML = `
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Matched Welfare Scheme</p>
+            <p class="font-display font-bold text-base text-slate-900 mt-0.5">${s.name.en}</p>
+            <p class="text-xs text-emerald-700 font-semibold mt-1">${s.ruleExplanation.en}</p>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Document Preparation Checklist</p>
+            <ul class="bg-white rounded-xl border border-slate-200 px-3 py-1">${docsHtml}</ul>
+          </div>
+
+          <div class="bg-sky-50 rounded-xl p-3.5 border border-sky-200 text-xs space-y-1">
+            <p><strong>Where to Apply:</strong> ${s.helpCentre}</p>
+            <p><strong>Official Helpline:</strong> ${s.helpline}</p>
+            <p><strong>Official Source:</strong> <span class="font-mono">${s.sourceUrl}</span> (Checked: ${s.lastChecked})</p>
+          </div>
+        `;
+      } else {
+        slipBody.innerHTML = `
+          <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+            <p class="font-bold text-slate-900 mb-1">Result: Unverified / Needs In-Person Verification</p>
+            <p class="text-xs text-slate-700">No automatic scheme match was confirmed. Please carry basic residence and income proofs to your nearest Citizen Service Centre for official assistance.</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1">
+            <p><strong>Nearest Help Centre:</strong> Maha e-Seva Kendra / Gram Panchayat CSC</p>
+            <p><strong>Official Helpline:</strong> 1800-120-8040</p>
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeReferralSlip() {
+      document.getElementById('referral-modal').classList.add('hidden');
+    }
+
+    // Delete My Data (Immediate Privacy Wipe)
+    function deleteAllData() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (isRecording && recognition) recognition.stop();
+      stopRecordingUI();
+
+      extractedFacts = { age: null, need: null, income: null, area: null };
+      currentMatchedScheme = null;
+      currentEvaluationStatus = null;
+      checkedDocs.clear();
+
+      document.getElementById('spoken-transcript').value = '';
+      document.getElementById('section-understand').classList.add('hidden');
+      document.getElementById('section-results').classList.add('hidden');
+      document.getElementById('doc-check-feedback').classList.add('hidden');
+      document.getElementById('referral-modal').classList.add('hidden');
+
+      setProgressStep(1);
+      updateTraceJSON();
+      updateTraceStep(3, "AI extracts fields only; plain if/else code decides eligibility against official rules.", "IDLE");
+      updatePipelineStage(1, "Ready for input");
+      updatePipelineStage(2, "Extracts JSON fields");
+      updatePipelineStage(3, "Deterministic if/else");
+      updatePipelineStage(4, "TTS & Mock PDF");
+
+      showBanner(I18N[currentLang].deletedToast);
+    }
+
+    // Separate Collapsible Right Column ("System & Rules" Panel) Toggle
+    function toggleTracePanel() {
+      traceVisible = !traceVisible;
+      const grid = document.getElementById('workspace-grid');
+      const traceCol = document.getElementById('trace-column');
+      const citizenCol = document.getElementById('citizen-column');
+      const toggleBtn = document.getElementById('btn-toggle-trace');
+
+      toggleBtn.setAttribute('aria-expanded', String(traceVisible));
+
+      if (traceVisible) {
+        grid.classList.add('lg:grid-cols-12');
+        citizenCol.classList.remove('max-w-[760px]', 'mx-auto');
+        citizenCol.classList.add('lg:col-span-7');
+        traceCol.classList.remove('hidden');
+        toggleBtn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+        toggleBtn.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+      } else {
+        grid.classList.remove('lg:grid-cols-12');
+        citizenCol.classList.remove('lg:col-span-7');
+        citizenCol.classList.add('max-w-[760px]', 'mx-auto');
+        traceCol.classList.add('hidden');
+        toggleBtn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+        toggleBtn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+      }
+    }
+
+    function updatePipelineStage(stageNum, statusText) {
+      const statusEl = document.getElementById(`pipe-status-${stageNum}`);
+      if (statusEl) statusEl.textContent = statusText;
+    }
+
+    function updateTraceStep(stepNum, text, badgeText) {
+      const logEl = document.getElementById(`trace-log-${stepNum}`);
+      const statusEl = document.getElementById(`trace-status-${stepNum}`);
+      if (logEl) logEl.textContent = text;
+      if (statusEl) statusEl.textContent = badgeText;
+    }
+
+    function updateTraceJSON() {
+      document.getElementById('trace-json-output').textContent = JSON.stringify(extractedFacts, null, 2);
+      const statusEl = document.getElementById('trace-status-2');
+      statusEl.textContent = extractedFacts.need ? 'EXTRACTED' : 'IDLE';
+      if (extractedFacts.need) updatePipelineStage(2, 'JSON fields ready');
+    }
+
+    function setProgressStep(activeStep) {
+      for (let i = 1; i <= 4; i++) {
+        const stageCard = document.getElementById(`pipe-stage-${i}`);
+        if (!stageCard) continue;
+        if (i <= activeStep) {
+          stageCard.className = "p-2.5 rounded-xl border border-orange-300 bg-orange-50 text-orange-950";
+        } else {
+          stageCard.className = "p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600";
+        }
+      }
+    }
+  </script>
+</body>
+</html>
